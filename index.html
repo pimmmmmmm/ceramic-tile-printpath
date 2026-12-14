@@ -103,8 +103,8 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
   </section>
   <section class="trans" aria-label="Print progress">
     <button class="b pri" id="bPlay" type="button">Play the print</button>
-    <div class="sl"><div class="row"><label for="iLayer">Layer</label><output id="oLayer"></output></div><input id="iLayer" type="range" min="1" max="10" step="1" value="10"><canvas id="errstrip" height="16" aria-hidden="true"></canvas></div>
-    <label class="pause"><input type="checkbox" id="kPause" checked>Pause at errors</label>
+    <div class="sl"><div class="row"><label for="iLayer">Layer</label><output id="oLayer"></output></div><input autocomplete="off" id="iLayer" type="range" min="1" max="10" step="1" value="10"><canvas id="errstrip" height="16" aria-hidden="true"></canvas></div>
+    <label class="pause"><input autocomplete="off" type="checkbox" id="kPause" checked>Pause at errors</label>
   </section>
   <section class="profile" id="prof" aria-label="Lap view">
     <h2>The selected lap seen from above, and the front of the tile</h2>
@@ -135,36 +135,36 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
     </section>
     <section class="blk"><h2>Pattern on the front</h2>
       <div class="grid2" id="segPat">
-        <label class="opt"><input type="radio" name="pat" value="waves">Waves</label>
-        <label class="opt"><input type="radio" name="pat" value="ripples">Ripples</label>
-        <label class="opt"><input type="radio" name="pat" value="cells">Cells</label>
-        <label class="opt"><input type="radio" name="pat" value="hex">Hex</label>
-        <label class="opt"><input type="radio" name="pat" value="dunes" checked>Dunes</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="pat" value="waves">Waves</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="pat" value="ripples">Ripples</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="pat" value="cells">Cells</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="pat" value="hex">Hex</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="pat" value="dunes" checked>Dunes</label>
       </div>
     </section>
     <section class="blk"><h2>Tile</h2>
-      <div class="sl"><div class="row"><label for="iW">Width, fired</label><output id="oW"></output></div><input id="iW" type="range" min="100" max="400" step="10" value="200"></div>
-      <div class="sl"><div class="row"><label for="iH">Height, fired</label><output id="oH"></output></div><input id="iH" type="range" min="100" max="400" step="10" value="200"></div>
-      <div class="sl"><div class="row"><label for="iDepth">Depth behind the relief</label><output id="oDepth"></output></div><input id="iDepth" type="range" min="20" max="80" step="2" value="30"></div>
-      <div class="sl"><div class="row"><label for="iRel">Relief height</label><output id="oRel"></output></div><input id="iRel" type="range" min="3" max="40" step="1" value="8"></div>
-      <div class="sl"><div class="row"><label for="iScale">Pattern size</label><output id="oScale"></output></div><input id="iScale" type="range" min="12" max="90" step="2" value="90"></div>
-      <div class="sl"><div class="row"><label for="iSharp">Crispness</label><output id="oSharp"></output></div><input id="iSharp" type="range" min="0" max="100" step="5" value="20"></div>
-      <div class="sl"><div class="row"><label for="iSeed">Variation</label><output id="oSeed"></output></div><input id="iSeed" type="range" min="1" max="30" step="1" value="2"></div>
+      <div class="sl"><div class="row"><label for="iW">Width, fired</label><output id="oW"></output></div><input autocomplete="off" id="iW" type="range" min="100" max="400" step="10" value="200"></div>
+      <div class="sl"><div class="row"><label for="iH">Height, fired</label><output id="oH"></output></div><input autocomplete="off" id="iH" type="range" min="100" max="400" step="10" value="200"></div>
+      <div class="sl"><div class="row"><label for="iDepth">Depth behind the relief</label><output id="oDepth"></output></div><input autocomplete="off" id="iDepth" type="range" min="20" max="80" step="2" value="30"></div>
+      <div class="sl"><div class="row"><label for="iRel">Relief height</label><output id="oRel"></output></div><input autocomplete="off" id="iRel" type="range" min="3" max="40" step="1" value="8"></div>
+      <div class="sl"><div class="row"><label for="iScale">Pattern size</label><output id="oScale"></output></div><input autocomplete="off" id="iScale" type="range" min="12" max="90" step="2" value="90"></div>
+      <div class="sl"><div class="row"><label for="iSharp">Crispness</label><output id="oSharp"></output></div><input autocomplete="off" id="iSharp" type="range" min="0" max="100" step="5" value="20"></div>
+      <div class="sl"><div class="row"><label for="iSeed">Variation</label><output id="oSeed"></output></div><input autocomplete="off" id="iSeed" type="range" min="1" max="30" step="1" value="2"></div>
     </section>
     <section class="blk"><h2>Clay</h2>
       <div class="grid2">
-        <label class="opt"><input type="radio" name="clay" value="terracotta" checked>Terracotta</label>
-        <label class="opt"><input type="radio" name="clay" value="stoneware">Stoneware</label>
-        <label class="opt"><input type="radio" name="clay" value="porcelain">Porcelain</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="clay" value="terracotta" checked>Terracotta</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="clay" value="stoneware">Stoneware</label>
+        <label class="opt"><input autocomplete="off" type="radio" name="clay" value="porcelain">Porcelain</label>
       </div>
-      <label class="opt" id="cComp" style="margin-top:6px"><input type="checkbox" id="kComp" checked>Print oversize for shrinkage</label>
+      <label class="opt" id="cComp" style="margin-top:6px"><input autocomplete="off" type="checkbox" id="kComp" checked>Print oversize for shrinkage</label>
     </section>
     <section class="blk"><h2>Printer</h2>
-      <div class="sl"><div class="row"><label for="iNoz">Nozzle width</label><output id="oNoz"></output></div><input id="iNoz" type="range" min="3" max="8" step="0.5" value="4"></div>
-      <div class="sl"><div class="row"><label for="iLh">Layer height</label><output id="oLh"></output></div><input id="iLh" type="range" min="1" max="4" step="0.25" value="2"></div>
-      <div class="sl"><div class="row"><label for="iSpeed">Print speed</label><output id="oSpeed"></output></div><input id="iSpeed" type="range" min="20" max="120" step="5" value="60"></div>
-      <div class="sl"><div class="row"><label for="iAng">Steepest lean outward</label><output id="oAng"></output></div><input id="iAng" type="range" min="10" max="60" step="5" value="30"></div>
-      <label class="opt"><input type="checkbox" id="kChecks" checked>Show the checks on the tile</label>
+      <div class="sl"><div class="row"><label for="iNoz">Nozzle width</label><output id="oNoz"></output></div><input autocomplete="off" id="iNoz" type="range" min="3" max="8" step="0.5" value="4"></div>
+      <div class="sl"><div class="row"><label for="iLh">Layer height</label><output id="oLh"></output></div><input autocomplete="off" id="iLh" type="range" min="1" max="4" step="0.25" value="2"></div>
+      <div class="sl"><div class="row"><label for="iSpeed">Print speed</label><output id="oSpeed"></output></div><input autocomplete="off" id="iSpeed" type="range" min="20" max="120" step="5" value="60"></div>
+      <div class="sl"><div class="row"><label for="iAng">Steepest lean outward</label><output id="oAng"></output></div><input autocomplete="off" id="iAng" type="range" min="10" max="60" step="5" value="30"></div>
+      <label class="opt"><input autocomplete="off" type="checkbox" id="kChecks" checked>Show the checks on the tile</label>
     </section>
     <section class="blk" style="border-bottom:0"><div class="btns"><button class="b" id="bCopy" type="button">Copy this lap as SVG (mm)</button></div></section>
   </aside>
@@ -185,6 +185,10 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
+/* browsers restore form values from an earlier visit, so every control goes back to the value written in the page */
+document.querySelectorAll('input').forEach(function(el){
+  if (el.type === 'range') el.value = el.getAttribute('value'); else el.checked = el.defaultChecked;
+});
 var sheet = $('sheet'), cv = $('cv'), ctx = cv.getContext('2d');
 var SHEET = '#ffffff', MUTED = 'rgba(23,25,29,0.62)', ACCENT = '#b4232c';
 var FONT = '"Helvetica Neue",Helvetica,Arial,sans-serif';
