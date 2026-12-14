@@ -71,6 +71,22 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
 .b.pri:hover{background:#2c3034}
 .note{margin:10px 0 0;color:var(--muted);font-size:12px}
 .note.warn{color:var(--signal)}
+#alert{position:absolute;left:12px;bottom:12px;max-width:min(430px,80%);background:#fff;border:1px solid var(--signal);border-left-width:5px;padding:8px 12px;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+#alert[hidden]{display:none}
+#alert b{color:var(--signal)}
+#alert span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rview{position:absolute;right:12px;bottom:10px;padding:3px 9px;font-size:12px}
+#errstrip{display:block;width:100%;height:16px;margin-top:3px}
+.pause{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)}
+.pause input{margin:0;accent-color:var(--ink);width:15px;height:15px}
+.errlist{list-style:none;margin:0;padding:0}
+.errlist li{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid #eceef0}
+.errlist li:last-child{border-bottom:0}
+.errlist i{width:10px;height:10px;flex:none;border:1px solid rgba(22,26,31,.4)}
+.errlist .tx{flex:1}
+.errlist .tx small{display:block;color:var(--muted);font-size:12px}
+.errlist button{padding:3px 9px;font-size:12px}
+.okline{color:var(--muted);margin:0}
 .foot{padding:10px 16px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;background:var(--panel);border-top:1px solid var(--line)}
 .foot a{color:var(--ink)}
 </style>
@@ -82,10 +98,13 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
     <canvas id="gl" tabindex="0" role="img" aria-label="The tile in 3D as printed up to the selected layer. Drag to orbit, arrow keys rotate."></canvas>
     <span class="vlabel">Perspective</span>
     <p class="hint">Drag to orbit</p>
+    <div id="alert" role="alert" hidden></div>
+    <button class="b rview" id="bReset" type="button">Reset view</button>
   </section>
   <section class="trans" aria-label="Print progress">
     <button class="b pri" id="bPlay" type="button">Play the print</button>
-    <div class="sl"><div class="row"><label for="iLayer">Layer</label><output id="oLayer"></output></div><input id="iLayer" type="range" min="1" max="10" step="1" value="10"></div>
+    <div class="sl"><div class="row"><label for="iLayer">Layer</label><output id="oLayer"></output></div><input id="iLayer" type="range" min="1" max="10" step="1" value="10"><canvas id="errstrip" height="16" aria-hidden="true"></canvas></div>
+    <label class="pause"><input type="checkbox" id="kPause" checked>Pause at errors</label>
   </section>
   <section class="profile" id="prof" aria-label="Lap view">
     <h2>The selected lap seen from above, and the front of the tile</h2>
@@ -109,6 +128,10 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
         <div><dt>Leans out too far</dt><dd id="rOver">-</dd></div>
         <div><dt>Turns too sharp</dt><dd id="rSharp">-</dd></div>
       </dl>
+    </section>
+    <section class="blk"><h2>Errors if this is printed</h2>
+      <div id="errBox"></div>
+      <div class="btns" style="margin-top:10px"><button class="b" id="bFail" type="button">Try a failing tile</button></div>
     </section>
     <section class="blk"><h2>Pattern on the front</h2>
       <div class="grid2" id="segPat">
@@ -393,6 +416,8 @@ function setDraw(){
     for (q = 0; q <= M.n; q++) { jj = kk * M.n + (q % M.n); pos[q * 3] = (-M.W / 2 + P[jj * 3]) * 0.001; pos[q * 3 + 1] = P[jj * 3 + 2] * 0.001 + 0.0006; pos[q * 3 + 2] = -P[jj * 3 + 1] * 0.001; }
     G.lap.geometry.attributes.position.needsUpdate = true;
   }
+  if (G.pinT) for (var tt in G.pinT) G.pinT[tt].visible = jh >= G.pinT[tt].userData.j;
+  updateAlert(jh);
   G.dirty = true;
 }
 function update3d(){
@@ -417,6 +442,7 @@ function update3d(){
     var lg2 = new THREE.BufferGeometry(); lg2.setAttribute('position', new THREE.BufferAttribute(new Float32Array((M.n + 1) * 3), 3));
     G.lap = new THREE.Line(lg2, G.lapMat); G.lap.frustumCulled = false; G.lapGeoN = M.n; G.scene.add(G.lap);
   }
+  buildPins();
   G.bed.scale.set(M.W * 0.001 * 1.5, 1, 0.3);
   G.bed.position.z = -0.02;
   var big = Math.max(M.W, M.Ht) * 0.001;
@@ -431,6 +457,7 @@ var lay = { w:0, h:0 };
 function layout(){
   var w = sheet.clientWidth || 600, h = sheet.clientHeight || 420;
   resize3d(w, h);
+  if (M && M.er) drawStrip();
   if (!M) return;
   var ww = $('cvwrap').clientWidth || 600, pad = 22, gap = 44, depthAll = M.T + M.rmax;
   var k = Math.min((ww - 2 * pad) / M.W, 440 / (M.Ht + depthAll + gap + 2 * pad));
@@ -480,6 +507,87 @@ function drawLayer(){
 
 /* ---------- readouts and flow ---------- */
 function fmtTime(sec){ var mm = Math.round(sec / 60); return mm < 60 ? mm + ' min' : Math.floor(mm / 60) + ' h ' + (mm % 60 < 10 ? '0' : '') + (mm % 60) + ' min'; }
+var ERR = {
+  1:{ name:'Leans out too far', col:'#e11d2e', msg:'The wall leans out too far here. Wet clay will sag and the relief slumps.' },
+  2:{ name:'Turn too sharp for the bead', col:'#f08a24', msg:'The relief turns tighter than the bead. The line cuts the corner and the detail is lost.' },
+  3:{ name:'Visible steps', col:'#3b82c4', msg:'The wall steps in between layers here. The layer lines will show as ridges.' }
+};
+function analyse(){
+  var m = M, K = m.K, n = m.n, t, j, k, cnt = { 1:new Int32Array(K), 2:new Int32Array(K), 3:new Int32Array(K) }, first = { 1:0, 2:0, 3:0 }, tot = { 1:0, 2:0, 3:0 };
+  for (j = 0; j < m.total; j++) {
+    t = m.flag[j]; if (!t) continue; k = Math.floor(j / n); if (k >= K) continue;
+    cnt[t][k]++; tot[t]++; if (!first[t]) first[t] = j + 1;
+  }
+  for (t = 1; t <= 3; t++) {
+    if (!tot[t]) continue;
+    var kb = 0; for (k = 1; k < K; k++) if (cnt[t][k] > cnt[t][kb]) kb = k;
+    for (j = kb * n; j < (kb + 1) * n; j++) if (m.flag[j] === t) { first[t] = j + 1; break; }
+  }
+  m.er = { cnt:cnt, first:first, tot:tot };
+}
+function layerOf(j){ return Math.floor(j / M.n); }
+function errAt(jh){
+  var k = layerOf(jh - 1), t;
+  for (t = 1; t <= 3; t++) if (M.er.cnt[t][k] > 0) return t;
+  return 0;
+}
+function updateAlert(jh){
+  var box = $('alert'), t = M && M.er ? errAt(jh) : 0;
+  if (!t) { box.hidden = true; return; }
+  var k = layerOf(jh - 1);
+  box.innerHTML = '<b>Error at layer ' + (k + 1) + ', ' + ((k + 2) * M.lh).toFixed(0) + ' mm high</b><div>' + ERR[t].name + '</div><span>' + ERR[t].msg + '</span>';
+  box.hidden = false;
+}
+function renderErrs(){
+  var m = M, t, html = '', any = false;
+  for (t = 1; t <= 3; t++) {
+    if (!m.er.first[t]) continue; any = true;
+    var k = layerOf(m.er.first[t] - 1), nl = 0, i;
+    for (i = 0; i < m.K; i++) if (m.er.cnt[t][i]) nl++;
+    html += '<li><i style="background:' + ERR[t].col + '"></i><div class="tx">' + ERR[t].name + '<small>' + nl + ' layers affected, worst at layer ' + (k + 1) + ', ' + ((k + 2) * m.lh).toFixed(0) + ' mm high</small></div><button class="b" type="button" data-t="' + t + '">Show</button></li>';
+  }
+  $('errBox').innerHTML = any ? '<ul class="errlist">' + html + '</ul>' + (m.overPct < 0.5 && m.sharpPct < 0.5 ? '<p class="okline" style="margin-top:6px">Below the 0.5% limit used for a pass.</p>' : '') : '<p class="okline">No errors. This tile prints as drawn with these settings.</p>';
+  $('errBox').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ jumpTo(+this.dataset.t); }); });
+}
+function jumpTo(t){
+  stopPlay();
+  var j = M.er.first[t] - 1, k = layerOf(j), P = M.P;
+  state.layer = Math.min(M.K, k + 2); followTop = false; $('iLayer').value = state.layer; updateLayerUI();
+  if (G.ok) {
+    G.auto = false; G.az = 0.25; G.pol = 1.25; G.rad = G.rad0 * 0.5;
+    G.target.set((-M.W / 2 + P[j * 3]) * 0.001, P[j * 3 + 2] * 0.001, -P[j * 3 + 1] * 0.001);
+  }
+  setDraw(); drawLayer();
+}
+function drawStrip(){
+  var c = $('errstrip'), w = $('iLayer').clientWidth || 300, x = c.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), K = M.K, k, t;
+  c.width = Math.round(w * dpr); c.height = Math.round(16 * dpr); c.style.height = '16px';
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, 16);
+  x.fillStyle = '#eceef0'; x.fillRect(0, 12, w, 1);
+  var mx = 1; for (k = 0; k < K; k++) for (t = 1; t <= 3; t++) mx = Math.max(mx, M.er.cnt[t][k]);
+  for (k = 0; k < K; k++) {
+    t = 0; for (var q = 1; q <= 3; q++) if (M.er.cnt[q][k] > 0) { t = q; break; }
+    if (!t) continue;
+    var px = K > 1 ? k / (K - 1) * (w - 5) + 2.5 : 2.5, h = 4 + 10 * Math.min(1, M.er.cnt[t][k] / mx);
+    x.fillStyle = ERR[t].col; x.fillRect(px - 1.5, 14 - h, 3, h);
+  }
+}
+function buildPins(){
+  if (G.pins) { G.scene.remove(G.pins); }
+  G.pins = new THREE.Group(); G.pinT = {};
+  var t, P = M.P;
+  for (t = 1; t <= 3; t++) {
+    if (!M.er.first[t]) continue;
+    var j = M.er.first[t] - 1, g = new THREE.Group(), col = new THREE.Color(ERR[t].col);
+    var sph = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 16, 12), new THREE.MeshBasicMaterial({ color:col }));
+    sph.position.y = 0.026; g.add(sph);
+    var st = new THREE.Mesh(new THREE.CylinderGeometry(0.0009, 0.0009, 0.026, 6), new THREE.MeshBasicMaterial({ color:col }));
+    st.position.y = 0.013; g.add(st);
+    g.position.set((-M.W / 2 + P[j * 3]) * 0.001, P[j * 3 + 2] * 0.001, -P[j * 3 + 1] * 0.001 + 0.002);
+    g.userData.j = j; G.pins.add(g); G.pinT[t] = g;
+  }
+  G.scene.add(G.pins);
+}
 function setStatus(kind, text){ $('pill').dataset.s = kind; $('status').textContent = text; }
 function pct(v){ return v < 0.05 ? '0%' : v.toFixed(1) + '%'; }
 function readouts(){
@@ -508,9 +616,9 @@ function updateLayerUI(){
 var followTop = true, rebuildT = 0;
 function rebuild(){
   var atTop = !M || state.layer >= M.K;
-  M = buildModel();
+  M = buildModel(); analyse();
   if (atTop || followTop) state.layer = M.K;
-  updateLayerUI(); readouts(); redraw();
+  updateLayerUI(); readouts(); redraw(); renderErrs(); drawStrip();
 }
 function redraw(){
   layout();
@@ -546,15 +654,17 @@ $('iLayer').addEventListener('input', function(){
   stopPlay(); state.layer = +this.value; followTop = state.layer >= M.K; updateLayerUI();
   setDraw(); drawLayer();
 });
-var playRaf = 0;
+var playRaf = 0, paused = false, seenErr = {};
 function stopPlay(){
   if (playRaf) { cancelAnimationFrame(playRaf); playRaf = 0; }
-  state.pos = null; $('bPlay').textContent = 'Play the print'; if (M) setDraw();
+  paused = false; state.pos = null; $('bPlay').textContent = 'Play the print'; if (M) setDraw();
 }
-$('bPlay').addEventListener('click', function(){
-  if (playRaf) { stopPlay(); return; }
-  var from = state.layer >= M.K ? 0 : (state.layer - 1) * M.n, t0 = 0;
-  followTop = false; this.textContent = 'Pause'; state.pos = from;
+function pausePlay(){
+  if (playRaf) { cancelAnimationFrame(playRaf); playRaf = 0; }
+  paused = true; $('bPlay').textContent = 'Resume';
+}
+function startPlay(from){
+  var t0 = 0; followTop = false; paused = false; $('bPlay').textContent = 'Pause'; state.pos = from;
   var tick = function(now){
     if (!t0) t0 = now;
     var pos = from + (now - t0) / 1000 * (M.total - 1) / 14;
@@ -562,9 +672,33 @@ $('bPlay').addEventListener('click', function(){
     state.pos = pos;
     var lyr = Math.floor(pos / M.n) + 1;
     if (lyr !== state.layer) { state.layer = lyr; $('iLayer').value = lyr; updateLayerUI(); drawLayer(); }
-    setDraw(); playRaf = requestAnimationFrame(tick);
+    setDraw();
+    if ($('kPause').checked) {
+      for (var t = 1; t <= 3; t++) {
+        if (M.er.first[t] && pos >= M.er.first[t] - 1 && !seenErr[t]) { seenErr[t] = true; pausePlay(); return; }
+      }
+    }
+    playRaf = requestAnimationFrame(tick);
   };
   playRaf = requestAnimationFrame(tick);
+}
+$('bPlay').addEventListener('click', function(){
+  if (playRaf) { pausePlay(); return; }
+  if (paused && state.pos != null) { startPlay(state.pos); return; }
+  seenErr = {};
+  var from0 = state.layer >= M.K ? 0 : (state.layer - 1) * M.n;
+  for (var tt = 1; tt <= 3; tt++) if (M.er.first[tt] && M.er.first[tt] - 1 < from0) seenErr[tt] = true;
+  startPlay(state.layer >= M.K ? 0 : (state.layer - 1) * M.n);
+});
+$('bReset').addEventListener('click', function(){
+  if (!G.ok) return;
+  G.az = G.az0; G.pol = 1.18; G.rad = G.rad0; G.target.set(0, M.Ht * 0.00046, 0); G.auto = true; G.dirty = true;
+});
+$('bFail').addEventListener('click', function(){
+  var set = { iRel:14, iScale:50, iSharp:30 };
+  for (var id in set) { var e = $(id); e.value = set[id]; e.dispatchEvent(new Event('input')); }
+  var r = document.querySelector('input[name=pat][value="cells"]'); r.checked = true; state.pat = 'cells';
+  stopPlay(); schedule();
 });
 function flash(t){ $('msg').textContent = t; $('msg').className = 'note'; }
 $('bCopy').addEventListener('click', function(){
