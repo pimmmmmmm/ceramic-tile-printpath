@@ -19,3 +19,7 @@ Open top, single wall, no lid or infill, no G-code export. Time and clay are rou
 ## Build
 
 `python3 build.py` stitches `src/page.tpl.html` and `src/three.min.js` into the single file `index.html`.
+
+## Film
+
+`film/` renders the print simulation as a 30 second video: `python3 film/build.py` builds film.html, `film/render.py <first frame> <last frame> <out.mp4>` renders frames in headless Chrome and pipes them to ffmpeg.
