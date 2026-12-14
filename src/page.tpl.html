@@ -137,19 +137,19 @@ dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
       <div class="grid2" id="segPat">
         <label class="opt"><input type="radio" name="pat" value="waves">Waves</label>
         <label class="opt"><input type="radio" name="pat" value="ripples">Ripples</label>
-        <label class="opt"><input type="radio" name="pat" value="cells" checked>Cells</label>
+        <label class="opt"><input type="radio" name="pat" value="cells">Cells</label>
         <label class="opt"><input type="radio" name="pat" value="hex">Hex</label>
-        <label class="opt"><input type="radio" name="pat" value="dunes">Dunes</label>
+        <label class="opt"><input type="radio" name="pat" value="dunes" checked>Dunes</label>
       </div>
     </section>
     <section class="blk"><h2>Tile</h2>
       <div class="sl"><div class="row"><label for="iW">Width, fired</label><output id="oW"></output></div><input id="iW" type="range" min="100" max="400" step="10" value="200"></div>
       <div class="sl"><div class="row"><label for="iH">Height, fired</label><output id="oH"></output></div><input id="iH" type="range" min="100" max="400" step="10" value="200"></div>
       <div class="sl"><div class="row"><label for="iDepth">Depth behind the relief</label><output id="oDepth"></output></div><input id="iDepth" type="range" min="20" max="80" step="2" value="30"></div>
-      <div class="sl"><div class="row"><label for="iRel">Relief height</label><output id="oRel"></output></div><input id="iRel" type="range" min="3" max="40" step="1" value="7"></div>
-      <div class="sl"><div class="row"><label for="iScale">Pattern size</label><output id="oScale"></output></div><input id="iScale" type="range" min="12" max="90" step="2" value="70"></div>
-      <div class="sl"><div class="row"><label for="iSharp">Crispness</label><output id="oSharp"></output></div><input id="iSharp" type="range" min="0" max="100" step="5" value="35"></div>
-      <div class="sl"><div class="row"><label for="iSeed">Variation</label><output id="oSeed"></output></div><input id="iSeed" type="range" min="1" max="30" step="1" value="3"></div>
+      <div class="sl"><div class="row"><label for="iRel">Relief height</label><output id="oRel"></output></div><input id="iRel" type="range" min="3" max="40" step="1" value="8"></div>
+      <div class="sl"><div class="row"><label for="iScale">Pattern size</label><output id="oScale"></output></div><input id="iScale" type="range" min="12" max="90" step="2" value="90"></div>
+      <div class="sl"><div class="row"><label for="iSharp">Crispness</label><output id="oSharp"></output></div><input id="iSharp" type="range" min="0" max="100" step="5" value="20"></div>
+      <div class="sl"><div class="row"><label for="iSeed">Variation</label><output id="oSeed"></output></div><input id="iSeed" type="range" min="1" max="30" step="1" value="2"></div>
     </section>
     <section class="blk"><h2>Clay</h2>
       <div class="grid2">
@@ -189,7 +189,7 @@ var CLAY = {
 };
 var C_OVER = [225,29,46], C_SHARP = [240,138,36], C_STEP = [59,130,196];
 var DENSITY = 1.9; /* wet clay, g per cm3, rough */
-var state = { pos:null, pat:'cells', w:200, h:200, depth:30, rel:7, scale:70, sharp:35, seed:3, clay:'terracotta', comp:true, noz:4, lh:2, speed:60, ang:30, checks:true, view:'3d', layer:0 };
+var state = { pos:null, pat:'dunes', w:200, h:200, depth:30, rel:8, scale:90, sharp:20, seed:2, clay:'terracotta', comp:true, noz:4, lh:2, speed:60, ang:30, checks:true, view:'3d', layer:0 };
 var M = null; /* the current model */
 var G = { ok:false, az:0.55, az0:0.55, pol:1.18, rad:1, rad0:1, auto:true, dirty:true };
 var play = { t:0 };
@@ -544,7 +544,7 @@ function renderErrs(){
     if (!m.er.first[t]) continue; any = true;
     var k = layerOf(m.er.first[t] - 1), nl = 0, i;
     for (i = 0; i < m.K; i++) if (m.er.cnt[t][i]) nl++;
-    html += '<li><i style="background:' + ERR[t].col + '"></i><div class="tx">' + ERR[t].name + '<small>' + nl + ' layers affected, worst at layer ' + (k + 1) + ', ' + ((k + 2) * m.lh).toFixed(0) + ' mm high</small></div><button class="b" type="button" data-t="' + t + '">Show</button></li>';
+    html += '<li><i style="background:' + ERR[t].col + '"></i><div class="tx">' + ERR[t].name + '<small>' + nl + (nl === 1 ? ' layer' : ' layers') + ' affected, worst at layer ' + (k + 1) + ', ' + ((k + 2) * m.lh).toFixed(0) + ' mm high</small></div><button class="b" type="button" data-t="' + t + '">Show</button></li>';
   }
   $('errBox').innerHTML = any ? '<ul class="errlist">' + html + '</ul>' + (m.overPct < 0.5 && m.sharpPct < 0.5 ? '<p class="okline" style="margin-top:6px">Below the 0.5% limit used for a pass.</p>' : '') : '<p class="okline">No errors. This tile prints as drawn with these settings.</p>';
   $('errBox').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ jumpTo(+this.dataset.t); }); });
